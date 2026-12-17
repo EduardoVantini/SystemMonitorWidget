@@ -1,0 +1,49 @@
+<Window x:Class="SystemMonitorWidget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SystemMonitorWidget"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" Topmost="False">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+        </Style>
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="4" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="Margin" Value="0,2,0,10" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="#66000000" CornerRadius="12" Padding="16,12" MinWidth="230">
+        <StackPanel>
+            <DockPanel>
+                <TextBlock Text="CPU TEMP" FontSize="11" Opacity="0.7" />
+                <TextBlock x:Name="TxtTemp" Text="--" FontSize="20" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" />
+            </DockPanel>
+            <ProgressBar x:Name="BarTemp" Maximum="105" />
+
+            <DockPanel>
+                <TextBlock Text="CPU USO" FontSize="11" Opacity="0.7" />
+                <TextBlock x:Name="TxtCpu" Text="--" FontSize="20" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" />
+            </DockPanel>
+            <ProgressBar x:Name="BarCpu" />
+
+            <DockPanel>
+                <TextBlock Text="MEMÓRIA" FontSize="11" Opacity="0.7" />
+                <TextBlock x:Name="TxtMem" Text="--" FontSize="20" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" />
+            </DockPanel>
+            <ProgressBar x:Name="BarMem" />
+
+            <TextBlock x:Name="TxtDetail" FontSize="11" Opacity="0.6" Margin="0,-4,0,0" />
+        </StackPanel>
+    </Border>
+</Window>
