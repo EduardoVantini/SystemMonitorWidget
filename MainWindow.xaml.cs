@@ -7,6 +7,8 @@ using System.Windows.Media;
 
 namespace SystemMonitorWidget
 {
+    public record ProcRow(string Name, string Text);
+
     public partial class MainWindow : Window
     {
         private readonly Settings _settings;
@@ -124,6 +126,46 @@ namespace SystemMonitorWidget
                 ? $"{r.MemUsedGB.Value:0.0} / {r.MemTotalGB.Value:0.0} GB" : "";
             TxtDetail.Text = string.Join("  •  ", new[] { mem, clock }.Where(s => s.Length > 0));
         }
+
+        public void UpdateProcesses(ProcessSnapshot s)
+        {
+            ListCpu.ItemsSource = s.TopCpu.Take(3)
+                .Select(p => new ProcRow(p.Name, $"{p.Value:0.0}%")).ToList();
+            ListMem.ItemsSource = s.TopMem.Take(3)
+                .Select(p => new ProcRow(p.Name, FormatBytes(p.Value))).ToList();
+            TxtWsl.Text = s.WslMemGB.HasValue ? $"WSL {s.WslMemGB.Value:0.0} GB" : "WSL desligado";
+        }
+
+        public void UpdateStatus(string? vpn, TimeSpan uptime, bool restartDue)
+        {
+            DotVpn.Fill = vpn != null ? Brushes.LightGreen : Brushes.Gray;
+            TxtVpn.Text = vpn != null ? $"VPN {vpn}" : "VPN desconectada";
+            TxtUptime.Text = $"Ligado há {SystemStatus.Format(uptime)}" + (restartDue ? " — hora de reiniciar" : "");
+            TxtUptime.Foreground = restartDue ? Brushes.Gold : Brushes.White;
+            TxtUptime.Opacity = restartDue ? 1 : 0.6;
+        }
+
+        public void UpdateFluig(FluigStatus s)
+        {
+            FluigRow.Visibility = s.State == FluigState.Disabled ? Visibility.Collapsed : Visibility.Visible;
+            if (s.State == FluigState.Disabled) return;
+
+            bool problems = s.StartedWithErrors || s.DbErrors > 0;
+            (Brush dot, string text) = s.State switch
+            {
+                FluigState.Up when problems => (Brushes.OrangeRed, "Fluig pronto (com erros)"),
+                FluigState.Up => (Brushes.LightGreen,
+                    s.StartedInSec.HasValue ? $"Fluig pronto (subiu em {FluigMonitor.FormatDuration(s.StartedInSec.Value)})" : "Fluig pronto"),
+                FluigState.Starting => (problems ? Brushes.OrangeRed : Brushes.Gold,
+                    s.Step != null ? $"Fluig iniciando… ({s.Step})" : "Fluig iniciando…"),
+                _ => (Brushes.Gray, "Fluig parado")
+            };
+            DotFluig.Fill = dot;
+            TxtFluig.Text = text;
+        }
+
+        private static string FormatBytes(double bytes) =>
+            bytes >= 1024d * 1024 * 1024 ? $"{bytes / (1024d * 1024 * 1024):0.0} GB" : $"{bytes / (1024d * 1024):0} MB";
 
         private static Brush TempColor(double t) =>
             t < 70 ? Brushes.LightGreen : t < 85 ? Brushes.Gold : Brushes.OrangeRed;

@@ -18,9 +18,17 @@
             <Setter Property="Background" Value="#33FFFFFF" />
             <Setter Property="Margin" Value="0,2,0,10" />
         </Style>
+        <DataTemplate x:Key="ProcRowTemplate">
+            <DockPanel Margin="0,1">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Text}" FontSize="11"
+                           Foreground="White" FontFamily="Segoe UI" Margin="6,0,0,0" />
+                <TextBlock Text="{Binding Name}" FontSize="11" Foreground="White" FontFamily="Segoe UI"
+                           Opacity="0.85" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </DataTemplate>
     </Window.Resources>
 
-    <Border x:Name="Root" Background="#66000000" CornerRadius="12" Padding="16,12" MinWidth="230">
+    <Border x:Name="Root" Background="#66000000" CornerRadius="12" Padding="16,12" Width="280">
         <StackPanel>
             <DockPanel>
                 <TextBlock Text="CPU TEMP" FontSize="11" Opacity="0.7" />
@@ -44,6 +52,41 @@
             <ProgressBar x:Name="BarMem" />
 
             <TextBlock x:Name="TxtDetail" FontSize="11" Opacity="0.6" Margin="0,-4,0,0" />
+
+            <Border Height="1" Background="#33FFFFFF" Margin="0,10,0,8" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="TOP CPU" FontSize="11" Opacity="0.7" Margin="0,0,0,2" />
+                    <ItemsControl x:Name="ListCpu" ItemTemplate="{StaticResource ProcRowTemplate}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="TOP RAM" FontSize="11" Opacity="0.7" Margin="0,0,0,2" />
+                    <ItemsControl x:Name="ListMem" ItemTemplate="{StaticResource ProcRowTemplate}" />
+                </StackPanel>
+            </Grid>
+
+            <Border Height="1" Background="#33FFFFFF" Margin="0,8,0,8" />
+
+            <StackPanel x:Name="FluigRow" Orientation="Horizontal" Margin="0,0,0,2" Visibility="Collapsed">
+                <Ellipse x:Name="DotFluig" Width="8" Height="8" Fill="Gray" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="TxtFluig" FontSize="11" Opacity="0.85" Text="Fluig --" />
+            </StackPanel>
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock x:Name="TxtWsl" DockPanel.Dock="Right" FontSize="11" Opacity="0.85" Text="WSL --" />
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="DotVpn" Width="8" Height="8" Fill="Gray" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TxtVpn" FontSize="11" Opacity="0.85" Text="VPN --" />
+                </StackPanel>
+            </DockPanel>
+            <TextBlock x:Name="TxtUptime" FontSize="11" Opacity="0.6" />
         </StackPanel>
     </Border>
 </Window>

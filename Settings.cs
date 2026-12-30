@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SystemMonitorWidget
 {
@@ -10,16 +11,30 @@ namespace SystemMonitorWidget
         public double? Top { get; set; }
         public bool Locked { get; set; } = true;
 
-        private static readonly string FilePath = Path.Combine(
+        public int RestartWarnDays { get; set; } = 7;
+
+        // Monitoramento do Fluig local no WSL. Sem WslDistro, o recurso fica desligado.
+        public string? WslDistro { get; set; }
+        public string FluigLogPath { get; set; } = "/opt/fluig/inst/appserver/domain/servers/fluig1/log/server.log";
+        public int FluigHttpPort { get; set; } = 8080;
+        public string? FluigServiceScript { get; set; }
+        public string? FluigLogScript { get; set; }
+
+        [JsonIgnore]
+        public bool FluigEnabled => !string.IsNullOrWhiteSpace(WslDistro);
+
+        public static readonly string FilePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SystemMonitorWidget", "settings.json");
+
+        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
         public static Settings Load()
         {
             try
             {
                 if (File.Exists(FilePath))
-                    return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+                    return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), JsonOptions) ?? new Settings();
             }
             catch { }
             return new Settings();
@@ -30,7 +45,7 @@ namespace SystemMonitorWidget
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(this));
+                File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
             }
             catch { }
         }
