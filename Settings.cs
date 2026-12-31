@@ -20,6 +20,11 @@ namespace SystemMonitorWidget
         public string? FluigServiceScript { get; set; }
         public string? FluigLogScript { get; set; }
 
+        // Status do backup gravado pelo backup-dev.ps1. Vazio/null esconde a linha do backup.
+        public string? BackupStatusPath { get; set; } = @"C:\Dev\_backup\status.json";
+        public string BackupTaskName { get; set; } = "BackupDev";
+        public int BackupLateHours { get; set; } = 30;
+
         [JsonIgnore]
         public bool FluigEnabled => !string.IsNullOrWhiteSpace(WslDistro);
 

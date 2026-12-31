@@ -10,6 +10,7 @@ Widget de desktop (WPF, .NET 8, `net8.0-windows`) que mostra temperatura/uso de 
 - `PeakLogger.cs` — log de picos de CPU em `%AppData%\SystemMonitorWidget\picos.log`.
 - `SystemStatus.cs` — VPN (adaptadores Fortinet / TAP-Windows / OpenVPN / Wintun), WSL ligado/hora de boot (`vmmemWSL`) e uptime.
 - `FluigMonitor.cs` — status do Fluig local no WSL: lê o fim do `server.log` via `\\wsl.localhost\<distro>` + porta HTTP. Marcadores: WFLYSRV0049 (WildFly iniciando), 0025/0026 (WildFly no ar), "Fluig is up and running" (pronto para uso), 0050 (parado). Só consulta com o WSL ligado.
+- `BackupMonitor.cs` — lê o `status.json` do backup (`BackupStatusPath`): running/ok/error, percentual, atraso (`BackupLateHours`), processo morto = interrompido. O backup em si é o `C:\Dev\_backup\backup-dev.ps1` (fora do repo), agendado como tarefa `BackupDev` (12h/16h).
 - `Settings.cs` — `%AppData%\SystemMonitorWidget\settings.json` (fora do repo, por máquina). Chaves documentadas no README.
 
 ## Configuração por ambiente

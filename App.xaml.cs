@@ -29,6 +29,7 @@ namespace SystemMonitorWidget
         private DateTime _lastRestartWarn = DateTime.MinValue;
         private bool _fluigChecking;
         private FluigState? _lastFluigState;
+        private BackupState? _lastBackupState;
 
         private void OnStartup(object sender, System.Windows.StartupEventArgs e)
         {
@@ -38,6 +39,7 @@ namespace SystemMonitorWidget
             _settings = Settings.Load();
             _settings.Save();
             FluigMonitor.Configure(_settings);
+            BackupMonitor.Configure(_settings);
 
             try { _reader = new HardwareReader(); }
             catch (Exception ex)
@@ -74,6 +76,7 @@ namespace SystemMonitorWidget
 
             if (_ticks % 2 == 1) SampleProcesses();
             if (_ticks % 5 == 1) UpdateStatus();
+            if (_ticks % 2 == 0) UpdateBackup();
         }
 
         private void SampleProcesses()
@@ -106,6 +109,28 @@ namespace SystemMonitorWidget
                     $"O notebook está ligado há {(int)uptime.TotalDays} dias. Reiniciar libera memória e aplica atualizações.",
                     System.Windows.Forms.ToolTipIcon.Info);
             }
+        }
+
+        private void UpdateBackup()
+        {
+            if (_window == null) return;
+            var s = BackupMonitor.Check();
+            _window.UpdateBackup(s);
+
+            if (_tray != null && _lastBackupState == BackupState.Running)
+            {
+                if (s.State == BackupState.Error)
+                    _tray.ShowBalloonTip(8000, "Backup falhou", s.Message ?? "Veja o log do backup.", System.Windows.Forms.ToolTipIcon.Warning);
+                else if (s.State == BackupState.Interrupted)
+                    _tray.ShowBalloonTip(8000, "Backup interrompido", "O backup parou antes de terminar.", System.Windows.Forms.ToolTipIcon.Warning);
+            }
+            _lastBackupState = s.State;
+        }
+
+        private void RunBackupNow()
+        {
+            if (string.IsNullOrWhiteSpace(_settings.BackupTaskName)) return;
+            RunHidden("schtasks.exe", $"/Run /TN \"{_settings.BackupTaskName}\"", 10000);
         }
 
         private void CheckFluig()
@@ -295,7 +320,14 @@ namespace SystemMonitorWidget
             menu.Items.Add(resetItem);
             menu.Items.Add(_startupItem);
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            var backupItem = new System.Windows.Forms.ToolStripMenuItem("Rodar backup agora")
+            {
+                Enabled = !string.IsNullOrWhiteSpace(_settings.BackupStatusPath)
+            };
+            backupItem.Click += (_, _) => RunBackupNow();
+
             menu.Items.Add(logItem);
+            menu.Items.Add(backupItem);
             menu.Items.Add(fluigLogItem);
             menu.Items.Add(wslItem);
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());

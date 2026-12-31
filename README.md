@@ -44,6 +44,17 @@ Exemplo:
 | `FluigHttpPort` | Porta HTTP do Fluig, usada para confirmar que ele está no ar. |
 | `FluigServiceScript` | Script que para os serviços do Fluig (chamado como root com o argumento `stop`) antes do `wsl --shutdown`. Sem ele, o botão vira só "Desligar WSL". |
 | `FluigLogScript` | Script usado no "Ver log do Fluig". Sem ele, o widget abre um `tail -f` do `FluigLogPath`. |
+| `BackupStatusPath` | `status.json` gravado pelo script de backup (padrão `C:\Dev\_backup\status.json`). Vazio/`null` esconde a linha do backup. |
+| `BackupTaskName` | Nome da tarefa agendada do backup, usada no "Rodar backup agora" (padrão `BackupDev`). |
+| `BackupLateHours` | Horas sem backup bem-sucedido até a linha ficar "atrasado" (padrão 30). |
+
+## Status do backup
+O widget mostra o último backup ("Backup ok há 3h", "atrasado", "falhou") e, durante a execução, o percentual com uma barra.
+Ele só lê o `status.json`; quem faz o backup é um script externo (ex.: robocopy agendado) que grava esse arquivo com:
+```json
+{ "state": "running|ok|error", "percent": 42, "done": 1234, "total": 2940, "pid": 1234,
+  "startedAt": "2026-12-30T12:00:00", "finishedAt": null, "lastSuccess": "2026-12-30T08:00:00", "message": "..." }
+```
 
 ## Rodar
 ```
@@ -64,6 +75,7 @@ execute o `publicar.bat` — ele pede administrador, encerra o widget, publica e
 - Redefinir posição
 - Iniciar com o Windows (Agendador de Tarefas, com privilégios elevados)
 - Abrir log de picos
+- Rodar backup agora (dispara a tarefa `BackupTaskName`)
 - Ver log do Fluig (abre o Windows Terminal; precisa de `WslDistro`)
 - Parar Fluig e desligar WSL (roda o `FluigServiceScript stop` como root e depois `wsl --shutdown`, com confirmação)
 - Sair

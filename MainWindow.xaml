@@ -86,6 +86,14 @@
                     <TextBlock x:Name="TxtVpn" FontSize="11" Opacity="0.85" Text="VPN --" />
                 </StackPanel>
             </DockPanel>
+            <StackPanel x:Name="BackupRow" Margin="0,0,0,2" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="DotBackup" Width="8" Height="8" Fill="Gray" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TxtBackup" FontSize="11" Opacity="0.85" Text="Backup --" />
+                </StackPanel>
+                <ProgressBar x:Name="BarBackup" Maximum="100" Height="3" Margin="14,3,0,2" Visibility="Collapsed"
+                             Foreground="Gold" />
+            </StackPanel>
             <TextBlock x:Name="TxtUptime" FontSize="11" Opacity="0.6" />
         </StackPanel>
     </Border>

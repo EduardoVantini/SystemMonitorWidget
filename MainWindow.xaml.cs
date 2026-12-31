@@ -164,6 +164,28 @@ namespace SystemMonitorWidget
             TxtFluig.Text = text;
         }
 
+        public void UpdateBackup(BackupStatus s)
+        {
+            BackupRow.Visibility = s.State == BackupState.Disabled ? Visibility.Collapsed : Visibility.Visible;
+            BarBackup.Visibility = s.State == BackupState.Running ? Visibility.Visible : Visibility.Collapsed;
+            if (s.State == BackupState.Disabled) return;
+
+            string last = s.LastSuccess.HasValue ? BackupMonitor.Ago(s.LastSuccess.Value) : "nunca";
+            (Brush dot, string text) = s.State switch
+            {
+                BackupState.Running when s.Total > 0 => (Brushes.Gold, $"Backup {s.Percent}% ({s.Done}/{s.Total})"),
+                BackupState.Running => (Brushes.Gold, "Backup preparando…"),
+                BackupState.Ok => (Brushes.LightGreen, $"Backup ok {last}"),
+                BackupState.Late => (Brushes.Gold, $"Backup atrasado (último {last})"),
+                BackupState.Error => (Brushes.OrangeRed, "Backup falhou" + (s.FinishedAt.HasValue ? $" {BackupMonitor.Ago(s.FinishedAt.Value)}" : "")),
+                BackupState.Interrupted => (Brushes.OrangeRed, $"Backup interrompido (último ok {last})"),
+                _ => (Brushes.Gray, "Backup ainda não rodou")
+            };
+            DotBackup.Fill = dot;
+            TxtBackup.Text = text;
+            BarBackup.Value = s.Percent;
+        }
+
         private static string FormatBytes(double bytes) =>
             bytes >= 1024d * 1024 * 1024 ? $"{bytes / (1024d * 1024 * 1024):0.0} GB" : $"{bytes / (1024d * 1024):0} MB";
 
